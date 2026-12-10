@@ -8633,7 +8633,7 @@ __ds_ns.Tree = __ds_scope.Tree;
   function on(t, ev, fn, cap) { t.addEventListener(ev, fn, cap); OFF.push(function () { t.removeEventListener(ev, fn, cap); }); }
   // Reader Shell (live harness) 0.7.0: the view is built from the Flywheel Vision Design System
   // (vision-react bundle, dark theme). Data logic is unchanged from 0.5.x.
-  var VERSION = 'reader-shell-harness/0.10.0';
+  var VERSION = 'reader-shell-harness/0.10.1';
   var V = window.FlywheelVisionDesignSystem_6c883d;
   var html = htm.bind(React.createElement);
   var DropdownMenu = V.DropdownMenu, DropdownMenuItem = V.DropdownMenuItem, DropdownMenuLabel = V.DropdownMenuLabel, DropdownMenuSeparator = V.DropdownMenuSeparator;
@@ -8647,7 +8647,7 @@ __ds_ns.Tree = __ds_scope.Tree;
     WrappedInput = V.WrappedInput;
 
   var root = ReactDOM.createRoot(EL);
-  var S = { fProject: 'all', projects: null, wantFull: true, updated: null, fRead: 'all', fPrio: 'all', fProto: 'all', sortMode: 'queue', sortKey: null, sortDir: 'asc', sel: null, screen: 'reads', rail: false, protocols: null, hIssue: 'Images or viewer', hTask: '', hMsg: '', ext: null, user: null, origin: '', tasks: [], tab: 'mine', focus: null, q: '', loading: true, error: null, log: [], canWrite: false, toast: '' };
+  var S = { fProject: 'all', projects: null, wantFull: false, updated: null, fRead: 'all', fPrio: 'all', fProto: 'all', sortMode: 'queue', sortKey: null, sortDir: 'asc', sel: null, screen: 'reads', rail: false, protocols: null, hIssue: 'Images or viewer', hTask: '', hMsg: '', ext: null, user: null, origin: '', tasks: [], tab: 'mine', focus: null, q: '', loading: true, error: null, log: [], canWrite: false, toast: '' };
 
   // Navigation starts collapsed; the reader's own choice is remembered in this browser only.
   S.rail = true;
@@ -9074,7 +9074,7 @@ __ds_ns.Tree = __ds_scope.Tree;
   function toggleRail() { S.rail = !S.rail; try { localStorage.setItem('readerShell.railCollapsed', S.rail ? '1' : '0'); } catch (e) {} render(); }
 
   // ---- View: Vision Design System components ---------------------------------------------------
-  var MARK = "<svg width=\"18\" height=\"25\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 18 25\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0.50597 6.52794L16.6298 0.0581995C17.043 -0.107607 17.5124 0.092962 17.6782 0.506184C17.7165 0.601642 17.7362 0.703548 17.7362 0.806404V5.74098C17.7362 6.07032 17.5359 6.36654 17.2302 6.48919L1.10641 12.9589C0.693188 13.1247 0.223792 12.9242 0.0579853 12.5109C0.0196824 12.4155 0 12.3136 0 12.2107V7.27614C0 6.9468 0.20032 6.65058 0.50597 6.52794Z\" fill=\"#6DA2FF\"></path>\n<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0.508543 14.98L14.375 9.47129C14.7888 9.3069 15.2575 9.50908 15.4219 9.92287C15.4595 10.0176 15.4788 10.1186 15.4788 10.2205V15.1561C15.4788 15.4871 15.2765 15.7845 14.9685 15.906L6.79101 19.1325C6.48307 19.254 6.28071 19.5514 6.28071 19.8824V24.1938C6.28071 24.6391 5.91976 25 5.47452 25C5.36618 25 5.25895 24.9782 5.15924 24.9358L0.49091 22.9522C0.193261 22.8257 0 22.5336 0 22.2102V15.7293C0 15.3989 0.201534 15.102 0.508543 14.98Z\" fill=\"#2E72F6\"></path>\n</svg>";
+  var MARK = "<svg width=\"18\" height=\"25\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0.96 32.99 46.56\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"rs-mk-g\" x1=\"-7.4693\" y1=\"57.9118\" x2=\"30.0091\" y2=\"-3.85681\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#093AF6\"/><stop offset=\"0.5\" stop-color=\"#1B68FA\"/><stop offset=\"0.92\" stop-color=\"#B080FC\"/></linearGradient></defs><path fill=\"url(#rs-mk-g)\" d=\"M32.9225 1.91002C32.8498 1.72615 32.7415 1.55848 32.6038 1.41666C32.4661 1.27483 32.3017 1.16166 32.12 1.08365C31.9384 1.00564 31.7431 0.96434 31.5454 0.96213C31.3477 0.95992 31.1516 0.996841 30.9682 1.07077L0.94715 13.12C0.668216 13.2303 0.428831 13.4219 0.259971 13.6699C0.0911111 13.9178 0.000547914 14.2107 5.80593e-09 14.5107L5.80592e-09 23.7424C-1.68405e-05 23.9315 0.0366271 24.1188 0.107903 24.2939C0.257207 24.6632 0.546314 24.9586 0.912307 25.1157C1.2783 25.2729 1.69156 25.2792 2.06215 25.1332L32.0353 13.1439C32.3142 13.0335 32.5536 12.842 32.7224 12.594C32.8913 12.3461 32.9819 12.0532 32.9824 11.7532V2.46152C32.999 2.27553 32.9786 2.08809 32.9225 1.91002ZM26.772 18.599L0.94715 28.8618C0.668216 28.9722 0.428831 29.1638 0.259971 29.4117C0.0911111 29.6597 0.000547914 29.9526 5.80592e-09 30.2526V42.3257C0.00152663 42.6192 0.0885133 42.9059 0.25033 43.1508C0.412147 43.3956 0.641785 43.588 0.911182 43.7045L9.59139 47.3972C9.77652 47.4783 9.97676 47.5192 10.1789 47.5171C10.3767 47.5187 10.5728 47.4811 10.7561 47.4065C10.9393 47.3319 11.1059 47.2217 11.2463 47.0824C11.3868 46.9431 11.4982 46.7773 11.5743 46.5947C11.6504 46.4121 11.6895 46.2163 11.6895 46.0184V37.9856C11.6901 37.6857 11.7806 37.3927 11.9495 37.1448C12.1183 36.8968 12.3577 36.7053 12.6367 36.5949L27.863 30.6003C28.139 30.4827 28.3735 30.2851 28.5359 30.0329C28.6983 29.7806 28.7814 29.4855 28.7742 29.1855V20.0018C28.7742 19.8088 28.7376 19.6176 28.6663 19.4383C28.5194 19.0814 28.2404 18.7949 27.8875 18.6386C27.5346 18.4823 27.135 18.4681 26.772 18.599Z\"/></svg>";
   function render() {
     root.render(html`<${App} />`);
     if (S.ext && !S.loading) syncHash();
@@ -9653,14 +9653,12 @@ __ds_ns.Tree = __ds_scope.Tree;
   on(window, 'focus', function () { refreshSoon('focus'); });
   var iv = setInterval(function () { refreshSoon('every 30 s'); }, 30000); OFF.push(function () { clearInterval(iv); });
 
-  // Full screen until the shell has its own URL. Flywheel's overlay frame allows it ("allow=fullscreen");
-  // browsers only enter full screen on a click, so the first click in the app does it. Esc leaves and is
-  // respected; switching to the viewer tab drops full screen, and the next click restores it.
+  // Full screen only on the rail's Full Screen button. Esc leaves.
   function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function fsEnter() { var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !fsOn()) { try { var r = f.call(el); if (r && r.catch) r.catch(function (e) { note('Full screen refused: ' + e.message); }); } catch (e) { note('Full screen refused: ' + e.message); } } }
   function fsExit() { var f = document.exitFullscreen || document.webkitExitFullscreen; if (f && fsOn()) f.call(document); }
   var fsCan = !EMBED && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-  on(document, 'pointerdown', function (e) { if (fsCan && S.wantFull && !fsOn() && !(e.target.closest && e.target.closest('[data-value="fullscreen"]'))) fsEnter(); }, true);
+  // 0.10.1: no more full screen on the first click (Dan, 2026-12-10); the rail's Full Screen button still works.
   on(document, 'fullscreenchange', function () { if (!fsOn() && !document.hidden) { S.wantFull = false; note('Left full screen'); } render(); });
   if (!EMBED && !POPOUT) {
     on(window, 'message', relayServe);
