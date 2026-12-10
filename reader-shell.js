@@ -7848,7 +7848,7 @@ __ds_ns.Tree = __ds_scope.Tree;
   function on(t, ev, fn, cap) { t.addEventListener(ev, fn, cap); OFF.push(function () { t.removeEventListener(ev, fn, cap); }); }
   // Reader Shell (live harness) 0.7.0: the view is built from the Flywheel Vision Design System
   // (vision-react bundle, dark theme). Data logic is unchanged from 0.5.x.
-  var VERSION = 'reader-shell-harness/0.9.0';
+  var VERSION = 'reader-shell-harness/0.10.0';
   var V = window.FlywheelVisionDesignSystem_6c883d;
   var html = htm.bind(React.createElement);
   var DropdownMenu = V.DropdownMenu, DropdownMenuItem = V.DropdownMenuItem, DropdownMenuLabel = V.DropdownMenuLabel, DropdownMenuSeparator = V.DropdownMenuSeparator;
@@ -8212,7 +8212,9 @@ __ds_ns.Tree = __ds_scope.Tree;
     overdue: { label: 'Overdue', hint: 'Past due date', test: function (t) { var d = days(t.due_date); return d != null && d < 0; } },
     soon: { label: 'Due Within 2 Days', hint: 'Today and the next two days', test: function (t) { var d = days(t.due_date); return d != null && d >= 0 && d <= 2; } },
     inprog: { label: 'In Progress', hint: 'Drafts to finish', test: function (t) { return t.status === 'in_progress'; } },
-    high: { label: 'Blocker or High', hint: 'Flagged by the study team', test: function (t) { return t.priority === 'blocker' || t.priority === 'high'; } }
+    high: { label: 'Blocker or High', hint: 'Flagged by the study team', test: function (t) { return t.priority === 'blocker' || t.priority === 'high'; } },
+    // 0.10.0 (UX map W26): adjudications get their own chip, by subcategory, never by protocol label.
+    adj: { label: 'Adjudications', hint: 'Adjudication tasks assigned to you', test: function (t) { return t.subcategory === 'adjudicator'; } }
   };
 
   function viewerUrl(t) {
@@ -8506,6 +8508,8 @@ __ds_ns.Tree = __ds_scope.Tree;
     var readsAvail = {}; base.forEach(function (t) { readsAvail[readKey(t)] = 1; });
     var filtered = S.q || S.fRead !== 'all' || S.fPrio !== 'all' || S.fProto !== 'all' || S.sortMode !== 'queue';
 
+    // 0.10.0 (W25): Start Next opens the first startable read in queue order, so the reader needn't scan the list.
+    var nextUp = S.tab === 'mine' ? list.slice().sort(queue).filter(function (t) { return (t.status === 'todo' || t.status === 'in_progress') && viewerUrl(t); })[0] || null : null;
     var focusChips = Object.keys(FOCUS).map(function (k) {
       var n = c.mine.filter(FOCUS[k].test).length, on = S.focus === k;
       return html`<${Tooltip} key=${k} title=${FOCUS[k].hint} position="bottom"><span><${Chip} key=${k + ':' + on + ':' + n} value=${k} title=${FOCUS[k].label} description=${String(n)}
@@ -8574,6 +8578,7 @@ __ds_ns.Tree = __ds_scope.Tree;
           <//>
         </div>
         <div class="toolbar-r">
+          ${S.tab === 'mine' && nextUp ? html`<${Tooltip} title=${'Opens ' + nextUp.task_id + ' in the viewer: the first read in queue order' + (S.focus ? ' within ' + FOCUS[S.focus].label : '')} position="bottom"><span><${Button} size="small" endIcon="open" onClick=${function () { openViewer(nextUp); }}>${nextUp.status === 'in_progress' ? 'Resume Next' : 'Start Next'}<//></span><//>` : null}
           ${S.focus ? html`<${Button} size="small" variant="outlined" color="slate" startIcon="close" onClick=${function () { set({ focus: null }); }}>${FOCUS[S.focus].label}<//>` : null}
           ${filtered ? html`<${Button} size="small" variant="ghost" color="slate" onClick=${function () { set({ q: '', fRead: 'all', fPrio: 'all', fProto: 'all', sortMode: 'queue', sortKey: null }); }}>Reset<//>` : null}
         </div>
