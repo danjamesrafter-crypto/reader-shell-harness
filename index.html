@@ -8632,9 +8632,10 @@ __ds_ns.Tree = __ds_scope.Tree;
   function on(t, ev, fn, cap) { t.addEventListener(ev, fn, cap); OFF.push(function () { t.removeEventListener(ev, fn, cap); }); }
   // Reader Shell (live harness) 0.7.0: the view is built from the Flywheel Vision Design System
   // (vision-react bundle, dark theme). Data logic is unchanged from 0.5.x.
-  var VERSION = 'reader-shell-harness/0.8.0';
+  var VERSION = 'reader-shell-harness/0.9.0';
   var V = window.FlywheelVisionDesignSystem_6c883d;
   var html = htm.bind(React.createElement);
+  var DropdownMenu = V.DropdownMenu, DropdownMenuItem = V.DropdownMenuItem, DropdownMenuLabel = V.DropdownMenuLabel, DropdownMenuSeparator = V.DropdownMenuSeparator;
   var Navbar = V.Navbar, NavbarHeader = V.NavbarHeader, NavbarItem = V.NavbarItem, NavbarDivider = V.NavbarDivider, NavbarSpacer = V.NavbarSpacer,
     Button = V.Button, IconButton = V.IconButton, Tag = V.Tag, Table = V.Table, Select = V.Select, SelectItem = V.SelectItem,
     TextInput = V.TextInput, TextArea = V.TextArea, Tabs = V.Tabs, Tab = V.Tab, Chip = V.Chip, ChipGroup = V.ChipGroup,
@@ -9120,6 +9121,72 @@ __ds_ns.Tree = __ds_scope.Tree;
     resources: ['Study Resources', 'document-file-list-protocol'], help: ['Help', 'question-circle']
   };
 
+  // 0.9.0: app switcher on the Flywheel mark (top left). Reader Shell will run full screen with no Flywheel
+  // chrome, so the mark is the way back to Flywheel Home and across to the other persona apps.
+  // Reader-only users see Home and this workspace only (Home Launcher decision, 10-31); admins see every app.
+  (function () {
+    if (document.getElementById('rs-appsw-css')) return;
+    var st = document.createElement('style'); st.id = 'rs-appsw-css';
+    st.textContent = [
+      '.rs-root .brand{padding:0 var(--space-3) 0 13px;overflow:visible}',
+      '.rs-root .rs-appsw{display:flex;flex:1;min-width:0}',
+      '.rs-root .rs-appsw>.fw-popover-wrap{flex:1;min-width:0}',
+      '.rs-root .rs-appsw>.fw-popover-wrap>span:first-child{flex:1;min-width:0}',
+      '.rs-root .brand-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--space-4);flex:1;min-width:0;height:40px;padding:0 8px;border-radius:6px;cursor:pointer;transition:background 150ms}',
+      '.rs-root .brand-btn:hover,.rs-root .brand-btn[aria-expanded="true"]{background:var(--page-light, rgba(255,255,255,.06))}',
+      '.rs-root .brand-btn:focus-visible{outline:2px solid var(--primary-base);outline-offset:1px}',
+      '.rs-root .brand-btn .nm{flex:1;min-width:0}',
+      '.rs-root .brand-btn .sw-chev{display:flex;color:var(--typography-light)}',
+      '.rs-root .rs-appsw .fw-popover{position:fixed;top:54px;left:8px;width:300px;z-index:1000}',
+      '.rs-root .rs-appsw .fw-dropdown-content{padding:6px}',
+      '.rs-root .rs-appsw .sw-foot{padding:6px 10px 4px;font-size:var(--text-p4);color:var(--typography-light);line-height:140%}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+  function isAdmin() { var u = S.user || {}; return u.root === true || (u.roles || []).indexOf('site_admin') >= 0; }
+  function siteUrl(path) { return (S.origin || flywheelOrigin() || '') + path; }
+  function leaveTo(url, newTab) {
+    S.appsw = false;
+    if (newTab) { window.open(url, '_blank', 'noopener'); render(); return; }
+    // Popped-out tab: behave like the real full-screen /reader/ app and navigate this tab.
+    if (POPOUT) { location.href = url; return; }
+    // Inside the Flywheel dialog: take the whole Flywheel window there (a click counts as a user gesture).
+    try { window.top.location.href = url; } catch (e) { window.open(url, '_blank', 'noopener'); }
+  }
+  function goHome() {
+    if (OPTS.onExit) { S.appsw = false; OPTS.onExit(); return; }
+    leaveTo(siteUrl('/'));
+  }
+  function appList() {
+    var a = [{ k: 'reader', title: 'Reader Workspace', desc: 'Your reads · You are here', icon: 'radiology-scan', here: true }];
+    if (isAdmin()) {
+      a.push({ k: 'core', title: 'Flywheel Core', desc: 'Projects, data and admin', icon: 'folder-open', go: function () { leaveTo(siteUrl('/#/projects')); } });
+      a.push({ k: 'data', title: 'Data Portal', desc: 'Upload and contributor status', icon: 'upload', go: function () { leaveTo(siteUrl('/upload/'), true); }, ext: true });
+      a.push({ k: 'sponsor', title: 'Sponsor View', desc: 'Study progress for sponsors', icon: 'chart-trend-square', concept: true });
+    }
+    return a;
+  }
+  function Brand() {
+    var wide = !railMin();
+    var trigger = html`<button type="button" class="brand-btn" aria-haspopup="menu" aria-expanded=${S.appsw ? 'true' : 'false'} aria-label="Switch app">
+        <span class="mark" dangerouslySetInnerHTML=${{ __html: MARK }}></span>
+        ${wide ? html`<span class="nm"><b>Flywheel</b><span>Reader Workspace</span></span><span class="sw-chev"><${Icon} name=${S.appsw ? 'chevron-up' : 'chevron-down'} size="small" decorative=${true} /></span>` : null}
+      </button>`;
+    var apps = appList();
+    var menu = html`<${DropdownMenu} open=${!!S.appsw} onOpenChange=${function (v) { set({ appsw: v }); }} trigger=${S.appsw || wide ? trigger : html`<${Tooltip} title="Switch App" position="right">${trigger}<//>`}>
+        <${DropdownMenuItem} icon="home-modern-option-lines" title="Flywheel Home" description=${OPTS.onExit ? 'Back to your apps and what needs attention' : 'Your apps and what needs attention'} onClick=${goHome} />
+        <${DropdownMenuSeparator} />
+        <${DropdownMenuLabel}>Apps<//>
+        ${apps.map(function (a) {
+          return html`<${DropdownMenuItem} key=${a.k} icon=${a.icon} title=${a.title} description=${a.desc} selected=${!!a.here} disabled=${!!a.concept}
+            endContent=${a.here ? html`<${Icon} name="done-check" color="primary" size="small" decorative=${true} />` : a.concept ? html`<${Tag} title="Concept" color="slate" />` : a.ext ? html`<${Icon} name="open" color="slate" size="small" decorative=${true} />` : undefined}
+            onClick=${a.here ? function () { set({ appsw: false }); } : a.go} />`;
+        })}
+        ${apps.length === 1 ? html`<div class="sw-foot">Your role gives you access to the Reader Workspace only.</div>` : null}
+      <//>`;
+    return html`<div class="brand"><div class="rs-appsw">${menu}</div></div>`;
+  }
+
   function Rail(c) {
     var u = S.user || {}, name = [u.firstname, u.lastname].filter(Boolean).join(' '), ini = ((u.firstname || '').charAt(0) + (u.lastname || '').charAt(0)).toUpperCase() || '?';
     function item(k, count) {
@@ -9127,10 +9194,7 @@ __ds_ns.Tree = __ds_scope.Tree;
         endContent=${count != null ? String(count) : undefined} onClick=${function () { go(k); }} />`;
     }
     return html`<div class="rail"><${Navbar} collapsed=${railMin()} ariaLabel="Reader navigation" style=${{ height: '100%' }}>
-      <div class="brand">
-        <span class="mark" dangerouslySetInnerHTML=${{ __html: MARK }}></span>
-        ${railMin() ? null : html`<span class="nm"><b>Flywheel</b><span>Reader Workspace</span></span>`}
-      </div>
+      ${Brand()}
       ${railMin()
         ? html`<div class="rail-toggle">${window.innerWidth > 720 ? html`<${Tooltip} title="Expand Navigation" position="right"><${IconButton} icon="arrow-forward-collapse" size="small" color="slate" aria-label="Expand navigation" onClick=${toggleRail} /><//>` : null}</div>`
         : html`<${NavbarHeader} action=${html`<${IconButton} icon="arrow-back-collapse" size="small" color="slate" aria-label="Collapse navigation" onClick=${toggleRail} />`}>Reading<//>`}
@@ -9575,7 +9639,7 @@ __ds_ns.Tree = __ds_scope.Tree;
     <//>`;
   }
 
-  on(document, 'keydown', function (e) { if (e.key === 'Escape' && S.sel) select(null); });
+  on(document, 'keydown', function (e) { if (e.key === 'Escape' && S.appsw) { set({ appsw: false }); return; } if (e.key === 'Escape' && S.sel) select(null); });
   // Refresh when the reader comes back from the viewer tab, when the frame regains focus, and every
   // 30 s while visible. The viewer runs in another tab on another origin, so there's no save/submit event
   // to listen to; this keeps the list current without a manual refresh.
